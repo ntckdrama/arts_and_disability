@@ -47,6 +47,7 @@ body::after {
 	border-radius: 0 0 100px 100px;
 	transform: translate(-50%, 0);
 	background-color: darkorchid;
+	border-top: 1px solid darkorchid;   
 }
 
 .half-circle:hover {
@@ -190,6 +191,21 @@ details p {
 	margin-left: 1.5em;
 }
 
+/* 예외: '둘. SIFA… 에서의 시간'만 위 여백 없이, 다른 항목(li)과 같은 선에서 시작 */
+details.sub {
+	margin-top: 0;
+	margin-left: 40px;          /* li와 같은 들여쓰기 */
+}
+
+details.sub > summary {
+	position: relative;
+}
+
+details.sub > summary::before {
+	position: absolute;
+	left: -1.2em;               /* 화살표는 li의 '-' 자리에 */
+}
+
 /* 목록: Safari에서도 '-'가 보이도록 ::before로 */
 li {
 	list-style: none;
@@ -201,6 +217,16 @@ li::before {
 	content: "- ";
 	position: absolute;
 	left: -1.2em;               /* 줄이 넘어가도 글자가 가지런하게 */
+}
+
+/* 메뉴 맨 아래 '함께 만든 사람들'처럼 nav 바로 안에 있는 항목: 위 메뉴 제목들과 같은 들여쓰기, 위로 한 칸 */
+nav > li {
+	margin-left: 35px;          /* details(들어가며 등)와 같은 들여쓰기 */
+	margin-top: 20px;           /* details 사이 간격과 같게 */
+}
+
+nav > li::before {
+	position: static;           /* '-'를 글자 앞에 붙여 '↓ 들어가며'의 화살표와 같은 선에 */
 }
 
 /* 번호 목록 (강보름 목록, 각주) */
@@ -222,6 +248,13 @@ footer {
 	font-size: 0.9rem;
 	margin-top: 1rem;
 	margin-left: 35px;
+}
+
+.logo {
+	width: 200px;
+	margin-left: 0.25rem;   /* 아래 footer, 메뉴 글자와 같은 왼쪽 선 */
+	margin-right: 0;
+	margin-top: 1rem;
 }
 
 /* 표 */
@@ -269,6 +302,12 @@ sup a {
 	margin-left: 2.5em;
 	margin-bottom: 0.5em;
 	word-break: break-all;      /* 긴 주소가 상자 밖으로 넘치지 않게 */
+}
+
+/* 영문 각주: 단어 중간에서 끊지 않고, 긴 주소만 필요할 때 줄바꿈 */
+[lang="en"] .notes li {
+	word-break: normal;
+	overflow-wrap: anywhere;
 }
 
 .notes li::marker {
@@ -327,6 +366,11 @@ details.qna {
 	margin-top: 1rem;           /* 등장인물 목록 다음 제목 위 간격 */
 }
 
+/* 대본: 맨 위 제목만 빼고, 소제목(무대·시기·등장인물·장 제목)도 본문(p)과 같은 글자 크기로 */
+.script > [lang] > h2:not(:first-child) {
+	font-size: 1em;
+}
+
 .background {
 	color: darkgray;
 }
@@ -334,8 +378,13 @@ details.qna {
 /* 백우람 */
 .monologue {
 	display: grid;
-	grid-template-columns: 5em 1fr;   /* 이름 칸 | 대사 칸 */
+	grid-template-columns: minmax(5em, max-content) 1fr;   /* 이름 칸(최소 5em, 이름이 길면 그만큼) | 대사 칸 */
 	margin-bottom: 1.5rem;
+}
+
+.monologue .speaker {
+	white-space: nowrap;          /* WOO-RAM이 하이픈에서 줄바꿈되지 않게 */
+	padding-right: 1em;           /* 이름과 대사 사이 최소 간격 */
 }
 
 .monologue p {
@@ -420,7 +469,8 @@ body {
 	gap: 4px;
 }
 
-.site-tools button {
+.site-tools button,
+.lang-btn {
 	font-family: inherit;
 	font-size: 16px;              /* 버튼 크기는 글자 크기 조절과 상관없이 고정 */
 	line-height: 1;
@@ -434,7 +484,8 @@ body {
 }
 
 .site-tools button:hover,
-.site-tools button[aria-pressed="true"] {
+.site-tools button[aria-pressed="true"],
+.lang-btn:hover {
 	background-color: darkorchid;
 	color: #fff;
 }
@@ -442,6 +493,19 @@ body {
 .site-tools button:disabled {
 	opacity: 0.3;
 	cursor: default;
+}
+
+/* 본문 한/영 전환 버튼: 아래 상자(.content)의 오른쪽 위 모서리 안쪽에 */
+.lang-btn {
+	position: fixed;
+	top: calc(50% + 20px + 14px);   /* 상자 윗선에서 14px 안쪽 */
+	right: calc(20px + 14px);        /* 상자 오른쪽 선에서 14px 안쪽 */
+	z-index: 3;                      /* 오디오 버튼 층(z-index 2)보다 위 */
+}
+
+/* 첫 제목이 버튼 밑으로 들어가지 않게 */
+.content > [lang] > h2:first-child {
+	padding-right: 40px;
 }
 
 /* 고대비 모드 */
@@ -506,7 +570,22 @@ html.high-contrast video {
 			right: calc(5vw + 14px);
 		}
 	
+		.lang-btn {
+			top: calc(50% + 10px + 14px);
+			right: calc(5vw + 14px);
+		}
+
 		.nav-title {
 			padding-right: 110px;     /* 제목이 버튼 밑으로 들어가지 않게 */
 		}
 	}
+/* 함께 만든 사람들(영문): 항목 이름이 길어서 왼쪽 칸을 넓게 */
+[lang="en"] .credit {
+	grid-template-columns: 14em 1fr;
+}
+
+@media (max-width: 768px) {
+	[lang="en"] .credit {
+		grid-template-columns: 7.5em 1fr;   /* 모바일: 항목 이름은 두 줄로 */
+	}
+}

@@ -94,3 +94,36 @@ if (navBox) {
 		if (e.key === 'Enter') goHome();
 	});
 })();
+// 본문 한/영 전환: .content 안에 <div lang="ko">와 <div lang="en">이 둘 다 있는 페이지에만 버튼이 생김
+(function () {
+	const content = document.querySelector('.content');
+	if (!content) return;
+	const ko = content.querySelector(':scope > [lang="ko"]');
+	const en = content.querySelector(':scope > [lang="en"]');
+	if (!ko || !en) return;
+
+	const btn = document.createElement('button');
+	btn.type = 'button';
+	btn.className = 'lang-btn';
+	document.body.appendChild(btn);
+
+	function show(lang) {
+		const isEn = lang === 'en';
+		ko.hidden = isEn;
+		en.hidden = !isEn;
+		// 버튼에는 '바꿀 언어'를 표시
+		btn.textContent = isEn ? '한' : 'EN';
+		btn.lang = isEn ? 'ko' : 'en';
+		btn.setAttribute('aria-label', isEn ? '한국어로 보기' : 'Read in English');
+	}
+
+	// 페이지에 들어오면 항상 국문부터 (영문으로 바꾼 것은 기억하지 않음)
+	let lang = 'ko';
+	show(lang);
+
+	btn.addEventListener('click', function () {
+		lang = lang === 'ko' ? 'en' : 'ko';
+		show(lang);
+		content.scrollTop = 0;   // 바꾼 글의 처음부터
+	});
+})();
