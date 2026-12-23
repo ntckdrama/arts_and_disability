@@ -1,0 +1,512 @@
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	font-family: 'Noto Sans KR', sans-serif;
+	/* font-family: monospace; */
+	font-size: 1.2rem;
+	line-height: 1.7;
+	color: #333;
+	background-color: #f7f7f7;
+	word-break: keep-all;
+	margin: 20px;
+}
+
+/* 수평선 */
+body::after {
+	content: "";
+	position: fixed;
+	top: 50%;
+	left: 0;
+	width: 100%;
+	border-top: 1px solid darkorchid;
+	z-index: -1;
+}
+
+/* 반원 */
+.half-circle {
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	width: 100px;
+	height: 50px;
+	background-color: darkorchid;
+	border: 1px solid darkorchid;
+	border-bottom: none;
+	border-radius: 100px 100px 0 0;
+	transform: translate(-50%, -100%);
+	z-index: 1;
+}
+
+.half-circle.down {
+	border-top: none;
+	border-bottom: 1px solid purple;
+	border-radius: 0 0 100px 100px;
+	transform: translate(-50%, 0);
+	background-color: darkorchid;
+}
+
+.half-circle:hover {
+	background-color: #f7f7f7;
+}
+
+/* 기본 글 */
+h2 {
+	font-size: 1.2rem;
+	font-weight: normal;
+	margin-bottom: 1.2rem;
+}
+
+span {
+	color: darkorchid;
+	letter-spacing: 5pt;
+}
+
+p {
+	margin-bottom: 1.2rem;
+}
+
+.indent {
+	margin-left: 1.5rem;
+}
+
+.quote {
+	margin-left: 3rem;
+	padding-left: 20px;
+	border-left: 1px dotted darkorchid;
+}
+
+a {
+	text-decoration: none;
+	color: black;
+}
+
+a:hover {
+	text-decoration: underline;
+	text-decoration-color: darkorchid;
+	text-decoration-thickness: 1px;   /* 밑줄 두께 */
+	text-underline-offset: 4px;       /* 글자와 밑줄 사이 간격 */
+}
+
+u {
+	text-decoration-color: darkorchid;
+	text-decoration-thickness: 1px;   /* 밑줄 두께 */
+	text-underline-offset: 4px;       /* 글자와 밑줄 사이 간격 */
+}
+
+.dotted {
+	text-decoration-color: purple;
+	text-decoration-style: dotted;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 4px;
+}
+
+sup {
+	font-size: 0.7em;
+	line-height: 0;
+	color: darkorchid;
+}
+
+hr {
+	border: none;
+	border-top: 1px solid darkorchid;
+	margin: 1.2rem 0;
+}
+
+.divider {
+	text-align: center;
+	color: darkorchid;
+}
+
+img {
+	display: block;
+	margin: 0 auto 1.2rem;   /* 위 0, 좌우 가운데, 아래 1.2rem */
+	max-width: 70%;
+	height: auto;
+}
+
+/* 두 상자: 수평선(top: 50%)과 같은 기준으로 위치를 잡아 아이폰 Safari에서도 겹치지 않게 */
+nav {
+	position: fixed;
+	top: 20px;
+	left: 20px;
+	bottom: calc(50% + 20px);   /* 수평선 위 20px에서 끝 */
+	width: 650px;
+	border: 1.2px solid darkorchid;
+	padding: 0 20px 20px;       /* 위쪽 padding은 .nav-title에서 */
+	background-color: #fff;
+	overflow-y: auto;
+}
+
+.content {
+	position: fixed;
+	top: calc(50% + 20px);      /* 수평선 아래 20px에서 시작 */
+	right: 20px;
+	bottom: 20px;
+	width: 650px;
+	border: 1px solid darkorchid;
+	padding: 20px;
+	background-color: #fff;
+	overflow-y: auto;
+	scroll-behavior: smooth;
+}
+
+.nav-title {
+	position: sticky;
+	top: 0;
+	margin: 0 -20px;            /* 양옆만 박스 끝까지 넓힘 */
+	padding: 20px 20px 0;       /* 위 20px = 원래 nav의 위쪽 padding */
+	background-color: #fff;
+	z-index: 1;
+}
+
+/* 펼침 메뉴: Safari는 ::marker의 content를 지원하지 않아서 ::before로 */
+details {
+	margin-left: 35px;
+	margin-top: 20px;
+}
+
+summary {
+	cursor: pointer;
+	list-style: none;
+}
+
+summary::-webkit-details-marker {
+	display: none;
+}
+
+summary::before {
+	content: "→ ";
+}
+
+details[open] > summary::before {
+	content: "↓ ";   /* 펼쳤을 때 기호 */
+}
+
+details p {
+	margin-left: 1.5em;
+}
+
+/* 목록: Safari에서도 '-'가 보이도록 ::before로 */
+li {
+	list-style: none;
+	margin-left: 40px;
+	position: relative;
+}
+
+li::before {
+	content: "- ";
+	position: absolute;
+	left: -1.2em;               /* 줄이 넘어가도 글자가 가지런하게 */
+}
+
+/* 번호 목록 (강보름 목록, 각주) */
+ol.numbered li,
+.notes li {
+	list-style: decimal;
+}
+
+ol.numbered li::before,
+.notes li::before {
+	content: none;
+}
+
+ol.numbered li {
+	margin-bottom: 0.5rem;
+}
+
+footer {
+	font-size: 0.9rem;
+	margin-top: 1rem;
+	margin-left: 35px;
+}
+
+/* 표 */
+table {
+	width: calc(100% - 3rem);   /* quote 들여쓰기만큼 뺀 너비 */
+	border-collapse: collapse;
+	margin-bottom: 1rem;
+	font-size: 0.9em;
+}
+
+table.quote {
+	border-left: none;          /* quote의 왼쪽 점선은 표에서는 빼기 */
+	padding-left: 0;
+}
+
+th, td {
+	padding: 6px 12px 6px 10px;
+	text-align: left;
+	vertical-align: top;
+	font-weight: normal;
+	border: 1px solid black;
+}
+
+td:first-child {
+	width: 8em;                 /* 첫 열(장애 유형) 너비 고정 */
+	white-space: nowrap;
+}
+
+/* 각주 */
+sup a {
+	color: darkorchid;
+}
+
+.notes-title {
+	margin-top: 3rem;           /* 본문과 각주 사이 간격 */
+	padding-top: 1rem;
+	border-top: 1px dotted darkorchid;
+}
+
+.notes {
+	font-size: 0.8em;
+}
+
+.notes li {
+	margin-left: 2.5em;
+	margin-bottom: 0.5em;
+	word-break: break-all;      /* 긴 주소가 상자 밖으로 넘치지 않게 */
+}
+
+.notes li::marker {
+	color: darkorchid;
+}
+
+/* .notes .back {
+	color: darkorchid;
+} */
+
+.hyperlink:not(.back) {
+	text-decoration: underline;
+}
+
+/* 인터뷰 */
+details.qna dd img {
+	width: 100%;
+	height: auto;
+	margin-bottom: 1rem;
+	filter: grayscale(100%);    /* 흑백으로 쓰려면, 아니면 이 줄 삭제 */
+}
+
+details.qna dd p {
+	margin-bottom: 0.8rem;
+}
+
+details.qna {
+	margin-top: -15px;
+	margin-bottom: 1rem;
+	margin-left: 0;
+}
+
+.follow-q {
+	margin-top: 1rem;
+	margin-bottom: 0.3rem;
+}
+
+.follow {
+	margin-left: 1.5rem;
+}
+
+.follow-q + .follow {
+	margin-top: 0;
+}
+
+/* 김지수 */
+.script h2 {
+	margin-bottom: 0.3rem;      /* h2와 바로 아래 p, li 사이 간격 */
+}
+
+.script h2 + h2 {
+	margin-top: 1rem;           /* 맨 위 제목과 '무대' 사이는 조금 띄우기 */
+}
+
+.script li + h2 {
+	margin-top: 1rem;           /* 등장인물 목록 다음 제목 위 간격 */
+}
+
+.background {
+	color: darkgray;
+}
+
+/* 백우람 */
+.monologue {
+	display: grid;
+	grid-template-columns: 5em 1fr;   /* 이름 칸 | 대사 칸 */
+	margin-bottom: 1.5rem;
+}
+
+.monologue p {
+	margin-bottom: 0;
+}
+
+/* 오디오 재생 버튼: .content와 같은 위치·크기의 투명한 층 가운데에 */
+.play-layer {
+	position: fixed;
+	top: calc(50% + 20px);
+	right: 20px;
+	bottom: 20px;
+	width: 650px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	pointer-events: none;     /* 버튼 말고는 아래 글을 스크롤·클릭할 수 있게 */
+	z-index: 2;
+}
+
+.play-btn {
+	pointer-events: auto;
+	width: 28px;
+	height: 32px;
+	border: none;
+	background-color: darkorchid;
+	clip-path: polygon(0 0, 100% 50%, 0 100%);   /* 오른쪽을 향한 세모 */
+	cursor: pointer;
+}
+
+.play-btn.playing {
+	clip-path: none;          /* 재생 중: 두 줄(일시정지) 모양 */
+	background: linear-gradient(to right,
+		darkorchid 0 35%, transparent 35% 65%, darkorchid 65% 100%);
+}
+
+.play-btn:focus-visible {
+	outline: 2px solid darkorchid;
+	outline-offset: 6px;
+}
+
+figure {
+	margin-bottom: 1.5rem;
+}
+
+figure img {
+	width: 50%;                   /* 캡션과 너비를 똑같이 맞추려고 고정 */
+	margin-bottom: 0.5rem;
+}
+
+figcaption {
+	width: 50%;                   /* 이미지와 같은 너비 */
+	margin: 0 auto;               /* 가운데 정렬 */
+	font-size: 0.8em;
+	color: var(--muted, gray);
+}
+
+.credit {
+	display: grid;
+	grid-template-columns: 7em 1fr; /* 왼쪽 항목 칸 너비 */
+	column-gap: 1em;
+	row-gap: 0.3em;
+	margin: 0 0 2em;
+}
+
+.credit dt,
+.credit dd {
+	margin: 0; /* dd의 기본 왼쪽 들여쓰기 제거 */
+}
+
+/* 오른쪽 위 버튼: 고대비, 글자 작게, 글자 크게 */
+body {
+	font-size: 1rem;              /* 16px → 1rem: 버튼으로 바꾼 크기를 따라가도록 */
+}
+
+.site-tools {
+	position: fixed;
+	top: 20px;                    /* nav 상자 윗선과 같은 높이 */
+	right: 20px;
+	z-index: 10;
+	display: flex;
+	gap: 4px;
+}
+
+.site-tools button {
+	font-family: inherit;
+	font-size: 16px;              /* 버튼 크기는 글자 크기 조절과 상관없이 고정 */
+	line-height: 1;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 1px solid darkorchid;
+	background-color: #fff;
+	color: darkorchid;
+	cursor: pointer;
+}
+
+.site-tools button:hover,
+.site-tools button[aria-pressed="true"] {
+	background-color: darkorchid;
+	color: #fff;
+}
+
+.site-tools button:disabled {
+	opacity: 0.3;
+	cursor: default;
+}
+
+/* 고대비 모드 */
+html {
+	background-color: #f7f7f7;
+}
+
+html.high-contrast {
+	filter: invert(1) hue-rotate(180deg);
+}
+
+html.high-contrast img,
+html.high-contrast video {
+	filter: invert(1) hue-rotate(180deg);
+}
+
+/* 홈: content 윗변에 붙은 아래 방향 반원 (테두리만) */
+.home-circle {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	aspect-ratio: 2 / 1;
+	box-sizing: border-box;            /* 테두리 두께를 너비 안에 포함 */
+	border: 1px solid darkorchid;
+	border-top: none;                  /* 윗변은 상자 테두리와 겹치니 빼기 */
+	border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+
+.home-circle:hover {
+	background-color: darkorchid;
+}
+/* 모바일 */
+@media (max-width: 768px) {
+	nav,
+	.content {
+		width: 90vw;
+	}
+
+	nav {
+		top: 10px;
+		left: 5vw;                  /* 가운데 정렬: (100 - 90) / 2 */
+		bottom: calc(50% + 10px);   /* 수평선 위 10px */
+	}
+
+	.content {
+		top: calc(50% + 10px);      /* 수평선 아래 10px */
+		right: 5vw;
+		bottom: 10px;
+	}
+
+	.play-layer {
+		top: calc(50% + 10px);
+		right: 5vw;
+		bottom: 10px;
+		width: 90vw;
+	}
+
+		/* 모바일: 빈 자리가 없어서 nav 상자 오른쪽 위 모서리 안쪽에 */
+		.site-tools {
+			top: 24px;
+			right: calc(5vw + 14px);
+		}
+	
+		.nav-title {
+			padding-right: 110px;     /* 제목이 버튼 밑으로 들어가지 않게 */
+		}
+	}
