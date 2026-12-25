@@ -9,8 +9,13 @@
 	<meta name="viewport" content="width=device-width, user-scalable=no">
 
 <style>
-	h2, p {
+	/* 블러는 국문에만 */
+	[lang="ko"] h2, [lang="ko"] p {
 		filter: blur(7px);
+	}
+	/* 영문으로 바꾸면 오디오 재생 버튼 숨김 */
+	body.lang-en .play-layer {
+		display: none;
 	}
 </style>
 
@@ -18,7 +23,7 @@
 <body>
 	<div class="half-circle down"></div>
 	<nav>
-		<div class="nav-title"><a href="index.html">창작트랙 <span>180˚</span> - <small>장애예술 편</small></a></div>
+		<div class="nav-title"><a href="index.html">[국립극단] 창작트랙 <span>180˚</span> - <small>장애예술 편</small></a></div>
 
 		<details open>
 			<summary>들어가며</summary>
@@ -30,16 +35,12 @@
 		<details open>
 			<summary>현장의 기록</summary>
 			<li><a href="blog-intro.html">하나. 다양성의 미래에 도달할 장애와 예술</a></li>
-			<details class="sub" oepn>
-				<summary>둘. SIFA(Singapore International Festival of Arts) 에서의 시간</summary>
-				<li><a href="blog-sifa-day1.html">첫째 날 ‘정원이거나 감옥이거나’</a></li>
-				<li><a href="blog-sifa-day2.html">둘째 날 ‘내 몸의 기준’</a></li>
-				<li><a href="blog-sifa-day3.html">셋째 날 ‘아직 주머니는 비어 있다’</a></li>
-			</details>
-			<li><a href="blog-peerreview.html">셋. 주머니를 채울 이야기</a></li>
-			<li><a href="artist-interview.html">넷. 주머니에 남은 질문들</a></li>
-			<li>사진</li>
-			<li>영상</li>
+			<li><a href="blog-sifa-day1.html">둘. SIFA, 첫째 날의 기록</a></li>
+			<li><a href="blog-sifa-day2.html">셋. SIFA, 둘째 날의 기록</a></li>
+			<li><a href="blog-sifa-day3.html">넷. SIFA, 셋째 날의 기록</a></li>
+			<li><a href="blog-peerreview.html">다섯. 주머니를 채울 이야기</a></li>
+			<li><a href="artist-interview.html">여섯. 주머니에 남은 질문들</a></li>
+			<li><a href="">일곱. 사진과 영상</a></li>
 		</details>
 
 		<details open>
@@ -59,9 +60,14 @@
 
 		<li><a href="credit.html">함께 만든 사람들</a></li>
 
+		<hr>
+
+		<img class="logo" src="img/logo.png" alt="">
+
 		<footer>Copyright 2026. National Theater Company of Korea. All rights reserved.</footer>
 
 	</nav>
+
 
 	<div class="content">
 		<div lang="ko">
@@ -103,11 +109,11 @@
 			<p>In the end, diversity creates diversity. It carries diversity within it and gives birth to diversity. The cycle of change goes on and on. That’s why diversity can never be finished. And it never will be. In a society that truly safeguards diversity, we’ll be free to grow more diverse without limit. No one will hold us down. We’ll be a good deal more equal. Quite a bit safer. Far more beautiful. We’ll be able to become anything. It won’t matter who we are. If we pay attention and work at it together, I’m certain we’ll live to see that society.</p>
 
 			<hr>
-			<h2><u class="dotted">Participating Artist</u></h2>
-			<p>Kim Si-rak<br>Kim Si-rak is an interdisciplinary artist with a particular interest in sound and movement. Kim also regularly evaluates the accessibility of live performances across a range of genres.</p>
+			<h2>◌ Kim Si-rak</h2>
+			<p>Kim Si-rak is an interdisciplinary artist with a particular interest in sound and movement. Kim also regularly evaluates the accessibility of live performances across a range of genres.</p>
 
-			<h2><u class="dotted">Selected Works</u></h2>
-			<p>Performer<br><em>A Home for House Bats</em>, <em>Time from Water and Bones</em>, and <em>Community Unseen turmoil</em> (theater)<br><em>In the Dark, a Landscape</em> (interdisciplinary performance)</p>
+			<h2><u class="dotted">Performer</u></h2>
+			<p><em>A Home for House Bats</em>, <em>Time from Water and Bones</em>, <em>Community Unseen turmoil</em> (theater); <em>In the Dark, a Landscape</em> (interdisciplinary performance)</p>
 		</div>
 	</div>
 
@@ -137,6 +143,11 @@
 		audio.addEventListener("play", updateButton);
 		audio.addEventListener("pause", updateButton);
 		audio.addEventListener("ended", updateButton);
+	
+		// 영문으로 바꾸면 오디오 멈추기
+		document.addEventListener("langchange", (e) => {
+			if (e.detail === "en") audio.pause();
+		});
 	
 		// 들어오자마자 재생 시도 (브라우저가 막으면 버튼으로 재생)
 		audio.play().catch(() => {});

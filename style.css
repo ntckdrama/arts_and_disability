@@ -56,9 +56,10 @@ body::after {
 
 /* 기본 글 */
 h2 {
-	font-size: 1.2rem;
+	font-size: 1.1rem;
 	font-weight: normal;
-	margin-bottom: 1.2rem;
+	margin-bottom: 0.2rem;      /* 제목과 아래 글 사이 (원래 1.2rem) */
+	margin-top: 1.2rem;
 }
 
 span {
@@ -67,7 +68,7 @@ span {
 }
 
 p {
-	margin-bottom: 1.2rem;
+	margin-bottom: 1rem;
 }
 
 .indent {
@@ -99,7 +100,7 @@ u {
 }
 
 .dotted {
-	text-decoration-color: purple;
+	text-decoration-color: darkorchid;
 	text-decoration-style: dotted;
 	text-decoration-thickness: 1px;
 	text-underline-offset: 4px;
@@ -111,10 +112,28 @@ sup {
 	color: darkorchid;
 }
 
+mark {
+	background: linear-gradient(to bottom, transparent 50%, lavender 50%);
+	color: inherit;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
 hr {
 	border: none;
 	border-top: 1px solid darkorchid;
+	margin: 2rem 0;
+}
+
+.hr-dotted {
+	border: none;
+	border-top: 1px dotted darkorchid;
 	margin: 1.2rem 0;
+}
+
+/* 오른쪽 정렬 문단 (합평회 대화 등, 원고의 좌우 배치를 따름) */
+.right {
+	text-align: right;
 }
 
 .divider {
@@ -124,7 +143,7 @@ hr {
 
 img {
 	display: block;
-	margin: 0 auto 1.2rem;   /* 위 0, 좌우 가운데, 아래 1.2rem */
+	margin: 1.2rem auto 1.2rem;   /* 위 0, 좌우 가운데, 아래 1.2rem */
 	max-width: 70%;
 	height: auto;
 }
@@ -246,13 +265,12 @@ ol.numbered li {
 
 footer {
 	font-size: 0.9rem;
-	margin-top: 1rem;
 	margin-left: 35px;
 }
 
 .logo {
-	width: 200px;
-	margin-left: 0.25rem;   /* 아래 footer, 메뉴 글자와 같은 왼쪽 선 */
+	width: 100px;
+	margin-left: 35px; 
 	margin-right: 0;
 	margin-top: 1rem;
 }
@@ -270,12 +288,16 @@ table.quote {
 	padding-left: 0;
 }
 
+th {
+	background-color: #f7f7f7;
+}
+
 th, td {
 	padding: 6px 12px 6px 10px;
 	text-align: left;
 	vertical-align: top;
 	font-weight: normal;
-	border: 1px solid black;
+	border: 1px solid darkorchid;
 }
 
 td:first-child {
@@ -340,13 +362,20 @@ details.qna {
 	margin-left: 0;
 }
 
+/* 질문과 질문 사이: 문단 사이 간격(1rem)의 절반쯤 띄우기 */
+details.qna + details.qna {
+	margin-top: -0.5rem;        /* 위 질문의 margin-bottom 1rem과 겹쳐서 실제 간격 0.5rem */
+}
+
 .follow-q {
 	margin-top: 1rem;
 	margin-bottom: 0.3rem;
 }
 
-.follow {
-	margin-left: 1.5rem;
+/* 꼬리 질문(↳)과 그 답변: 일반 답변보다 한 단계 더 들여쓰기 */
+details.qna .follow-q,
+details.qna .follow {
+	margin-left: 3em;           /* 일반 답변(1.5em)의 두 배 */
 }
 
 .follow-q + .follow {
@@ -374,6 +403,16 @@ details.qna {
 .background {
 	color: darkgray;
 }
+
+/* 김지수 대본: 원고에서 글자 크기가 점점 작아지는 소리 (원고 본문 11pt 기준) */
+span[class^="fs-"] {
+	color: inherit;              /* 기본 span의 보라색·자간을 쓰지 않게 */
+	letter-spacing: normal;
+}
+.fs-15 { font-size: 1.36em; }   /* 15pt */
+.fs-13 { font-size: 1.18em; }   /* 13pt */
+.fs-12 { font-size: 1.09em; }   /* 12pt */
+.fs-8  { font-size: 0.73em; }   /* 8pt */
 
 /* 백우람 */
 .monologue {
@@ -442,6 +481,10 @@ figcaption {
 	color: var(--muted, gray);
 }
 
+dt {
+	margin-bottom: 1rem;
+}
+
 .credit {
 	display: grid;
 	grid-template-columns: 7em 1fr; /* 왼쪽 항목 칸 너비 */
@@ -500,7 +543,8 @@ body {
 	position: fixed;
 	top: calc(50% + 20px + 14px);   /* 상자 윗선에서 14px 안쪽 */
 	right: calc(20px + 14px);        /* 상자 오른쪽 선에서 14px 안쪽 */
-	z-index: 3;                      /* 오디오 버튼 층(z-index 2)보다 위 */
+	z-index: 20;                     /* 블러된 글·오디오 버튼 층보다 항상 위 */
+	transform: translateZ(0);        /* Safari에서 블러 처리된 글에 덮이지 않게 별도 층으로 */
 }
 
 /* 첫 제목이 버튼 밑으로 들어가지 않게 */
@@ -545,20 +589,26 @@ html.high-contrast video {
 		width: 90vw;
 	}
 
+	/* 모바일: 수평선을 위에서 1/4 지점으로 → 목차 1/4, 본문 3/4 */
+	body::after,
+	.half-circle {
+		top: 25%;
+	}
+
 	nav {
 		top: 10px;
 		left: 5vw;                  /* 가운데 정렬: (100 - 90) / 2 */
-		bottom: calc(50% + 10px);   /* 수평선 위 10px */
+		bottom: calc(75% + 10px);   /* 수평선 위 10px */
 	}
 
 	.content {
-		top: calc(50% + 10px);      /* 수평선 아래 10px */
+		top: calc(25% + 10px);      /* 수평선 아래 10px */
 		right: 5vw;
 		bottom: 10px;
 	}
 
 	.play-layer {
-		top: calc(50% + 10px);
+		top: calc(25% + 10px);
 		right: 5vw;
 		bottom: 10px;
 		width: 90vw;
@@ -571,7 +621,7 @@ html.high-contrast video {
 		}
 	
 		.lang-btn {
-			top: calc(50% + 10px + 14px);
+			top: calc(25% + 10px + 14px);
 			right: calc(5vw + 14px);
 		}
 
@@ -587,5 +637,94 @@ html.high-contrast video {
 @media (max-width: 768px) {
 	[lang="en"] .credit {
 		grid-template-columns: 7.5em 1fr;   /* 모바일: 항목 이름은 두 줄로 */
+	}
+}
+
+/* 반원과 상자가 겹칠 때: 상자 위치(바깥 마진)는 그대로 두고, 상자 안쪽에 반원이 덮는 만큼 빈 띠를 둬서 글을 내리거나 올림
+   - 반원은 수평선에서 50px 튀어나오고, 상자는 수평선에서 20px(모바일 10px) 떨어져 있음
+     → 반원이 상자 안으로 30px(모바일 40px) 들어옴
+   - 그만큼을 흰색 테두리로 채우고, 원래의 보라색 선은 outline으로 그대로 그림
+     (padding이 아니라 테두리라서, 스크롤해도 글이 반원 밑으로 들어가지 않음)
+   - 데스크톱 상자(650px)는 창 너비 1440px 미만에서 반원과 겹침 */
+@media (max-width: 1439px) {
+	/* 하부 페이지: 아래로 향한 반원 → 본문 상자 윗부분 */
+	.half-circle.down ~ .content {
+		border-top: 31px solid #fff;          /* 반원이 덮는 30px + 원래 선 1px */
+		outline: 1px solid darkorchid;
+		outline-offset: -1px;
+		padding-top: 0;                       /* 흰 띠 바로 밑에 제목이 오게 */
+	}
+	.half-circle.down ~ .content > h2:first-child,
+	.half-circle.down ~ .content > [lang] > h2:first-child {
+		margin-top: 0;
+	}
+	/* 첫 페이지: 위로 향한 반원 → 목차 상자 아랫부분 */
+	.half-circle:not(.down) ~ nav {
+		border-bottom: 31.2px solid #fff;
+		outline: 1.2px solid darkorchid;
+		outline-offset: -1.2px;
+	}
+}
+
+@media (max-width: 768px) {
+	.half-circle.down ~ .content {
+		border-top-width: 41px;               /* 반원이 덮는 40px + 원래 선 1px */
+	}
+	.half-circle:not(.down) ~ nav {
+		border-bottom-width: 41.2px;
+	}
+}
+
+/* 단어 설명 말풍선 (동작은 script.js)
+   - HTML: <mark class="tip" data-tip="설명">단어</mark>
+   - 마우스를 올리거나, 누르거나(휴대폰은 탭), 키보드로 선택하면 설명 상자가 뜸
+   - 넓은 화면(1100px 이상): 본문 상자 왼쪽 1rem 옆, 단어와 같은 높이 (위치는 script.js가 계산)
+   - data-tip 안에서 줄을 바꾸려면 &#10; (빈 줄은 &#10;&#10;) */
+.tip {
+	background: none;                         /* 일반 <mark>의 라벤더 밑줄(하이라이트) 없애기 */
+	border: 1px dotted darkviolet;            /* 대신 점선 테두리 */
+	padding: 2.5px;
+	cursor: pointer;                          /* 아이폰에서 탭이 먹히도록 */
+}
+
+.tip-box {
+	position: fixed;
+	top: calc(50% + 20px);                    /* 본문 상자 윗선과 같은 높이 */
+	left: 20px;
+	width: min(720px, calc(50% - 90px));      /* 가운데 반원 왼쪽 20px 앞까지만 */
+	max-height: calc(50% - 40px);             /* 본문 상자 높이를 넘지 않게 */
+	overflow-y: auto;                         /* 길면 상자 안에서 스크롤 */
+	padding: 14px 18px;
+	font-size: 0.8rem;
+	line-height: 1.65;
+	color: #333;
+	background: #fff;
+	border: 1px solid darkorchid;
+	white-space: pre-line;                    /* data-tip 안의 줄바꿈을 그대로 */
+	z-index: 30;
+}
+
+.tip-box[hidden] {
+	display: none;
+}
+
+/* 창이 좁아 본문 상자 왼쪽에 자리가 없을 때: 위쪽 목차 상자 자리에 겹쳐서 */
+@media (max-width: 1099px) {
+	.tip-box {
+		top: 20px;
+		left: 20px;
+		width: min(650px, calc(100% - 40px));
+		max-height: calc(50% - 40px);
+	}
+}
+
+/* 모바일: 화면 아래쪽, 본문 상자 위에 겹쳐서 (위쪽은 버튼·반원이 있어서) */
+@media (max-width: 768px) {
+	.tip-box {
+		top: auto;
+		bottom: 10px;
+		left: 5vw;
+		width: 90vw;
+		max-height: calc(75% - 70px);          /* 반원 아래까지만 */
 	}
 }
