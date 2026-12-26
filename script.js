@@ -161,17 +161,24 @@ if (navBox) {
 		const gap = parseFloat(getComputedStyle(document.documentElement).fontSize);   // 1rem
 		const margin = 20;                                                              // 화면 가장자리 여백
 
+		const lineY = window.innerHeight / 2;                                           // 가운데 수평선 높이
+
 		box.style.left = 'auto';
 		box.style.right = (window.innerWidth - c.left + gap) + 'px';
 		box.style.width = Math.min(720, c.left - gap - margin) + 'px';
-		box.style.maxHeight = (window.innerHeight - margin * 2) + 'px';
+		box.style.maxHeight = (window.innerHeight - margin - c.top) + 'px';            // 본문 상자 높이를 넘지 않게
 
 		let top = word.top;
 		const h = box.offsetHeight;
-		if (top + h > window.innerHeight - margin) {          // 아래로 넘치면 넘치는 만큼만 올림
-			top = Math.max(margin, window.innerHeight - margin - h);
+		if (top + h > window.innerHeight - margin) {          // 아래로 넘치면 넘치는 만큼만 올림 (본문 상자 윗선보다 위로는 안 감)
+			top = window.innerHeight - margin - h;
 		}
 		box.style.top = top + 'px';
+
+		// 스크롤해서 상자가 수평선 위로 올라가면, 수평선 위쪽 부분은 잘라서 수평선 뒤로 사라지게
+		// (수평선 1px도 가리지 않도록 그 아래부터 보이게)
+		const cut = lineY + 1 - top;
+		if (cut > 0) box.style.clipPath = 'inset(' + cut + 'px 0 0 0)';
 	}
 
 	function show(el) {
