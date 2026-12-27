@@ -143,6 +143,32 @@ if (navBox) {
 		s.className = 'br';
 		br.replaceWith(s);
 	});
+
+	// 문단 안의 글자들을 링크·말풍선 사이 구간별로 하나의 덩어리(role="text")로 묶음
+	// → VoiceOver(맥·아이폰)가 <mark>, <span> 등 태그마다 끊지 않고 이어서 읽음
+	// 링크·각주·말풍선 단어는 눌러야 하므로 묶지 않고 그대로 둠
+	const INTERACTIVE = 'a, button, input, select, textarea, [tabindex], [role="button"]';
+	document.querySelectorAll('.content p, .content li, .content dd, .content dt, .content figcaption, .content td, .content th').forEach(function (el) {
+		if (el.matches('.line') || el.closest('[role="text"]')) return; // 김지수 대본의 화자/대사 줄은 제외
+		let run = [];
+		function flush() {
+			const hasText = run.some(function (n) { return n.textContent.trim() !== ''; });
+			const worthIt = run.length > 1 || (run[0] && run[0].nodeType === 1);
+			if (hasText && worthIt) {
+				const w = document.createElement('span');
+				w.className = 'vo-run';
+				w.setAttribute('role', 'text');
+				run[0].before(w);
+				run.forEach(function (n) { w.appendChild(n); });
+			}
+			run = [];
+		}
+		Array.from(el.childNodes).forEach(function (n) {
+			const interactive = n.nodeType === 1 && (n.matches(INTERACTIVE) || n.querySelector(INTERACTIVE));
+			if (interactive) flush(); else run.push(n);
+		});
+		flush();
+	});
 	// 각주 번호와 돌아가기 링크가 "1", "위쪽 화살표"로만 읽히지 않게
 	document.querySelectorAll('sup a[href^="#note-"]').forEach(function (a) {
 		a.setAttribute('aria-label', '각주 ' + a.textContent.trim());

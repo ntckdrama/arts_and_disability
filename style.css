@@ -348,6 +348,12 @@ sup a {
 	text-decoration: underline;
 }
 
+/* VoiceOver용 묶음: script.js가 문단 글자를 span.vo-run(role="text")으로 감쌈 – 모양은 그대로 */
+.content .vo-run {
+	color: inherit;
+	letter-spacing: inherit;
+}
+
 /* 본문 줄바꿈: script.js가 <br>을 span.br로 바꿈 (보이는 모양은 <br>과 같고, VoiceOver는 문단을 끊지 않고 읽음) */
 .content .br::before {
 	content: "\A";
