@@ -348,6 +348,24 @@ sup a {
 	text-decoration: underline;
 }
 
+/* 본문 줄바꿈: script.js가 <br>을 span.br로 바꿈 (보이는 모양은 <br>과 같고, VoiceOver는 문단을 끊지 않고 읽음) */
+.content .br::before {
+	content: "\A";
+	white-space: pre;
+}
+
+/* 인터뷰·합평회: 답변 앞 이름(◌ 강보름:) 뒤에서 줄바꿈
+   - HTML에서 <br>로 줄을 바꾸면 아이폰 VoiceOver가 이름과 답변을 따로 끊어 읽어서, 줄바꿈은 CSS로 */
+.who::after {
+	content: "\A";
+	white-space: pre;
+}
+
+.who {
+	color: inherit;                           /* 기본 span의 보라색·자간을 쓰지 않게 */
+	letter-spacing: normal;
+}
+
 /* 인터뷰 */
 details.qna dd img {
 	width: 100%;

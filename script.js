@@ -131,6 +131,27 @@ if (navBox) {
 	});
 })();
 
+// 스크린리더(특히 아이폰 VoiceOver)에서 문단이 잘게 끊겨 읽히지 않게
+(function () {
+	// 하이라이트 단어(<mark>)는 '형광펜' 역할이 있어서 앞뒤로 끊겨 읽힘 → 역할만 지움 (모양은 그대로)
+	document.querySelectorAll('mark:not(.tip)').forEach(function (m) {
+		m.setAttribute('role', 'none');
+	});
+	// 본문의 줄바꿈(<br>)마다 VoiceOver가 문단을 끊어 읽어서, 같은 모양의 줄바꿈(span.br, 모양은 style.css)으로 바꿈
+	document.querySelectorAll('.content br').forEach(function (br) {
+		const s = document.createElement('span');
+		s.className = 'br';
+		br.replaceWith(s);
+	});
+	// 각주 번호와 돌아가기 링크가 "1", "위쪽 화살표"로만 읽히지 않게
+	document.querySelectorAll('sup a[href^="#note-"]').forEach(function (a) {
+		a.setAttribute('aria-label', '각주 ' + a.textContent.trim());
+	});
+	document.querySelectorAll('a.back').forEach(function (a) {
+		a.setAttribute('aria-label', '본문으로 돌아가기');
+	});
+})();
+
 // 단어 설명: <mark class="tip" data-tip="설명">단어</mark>
 // - 넓은 화면(1100px 이상)이고 마우스가 있는 기기: 마우스를 올리거나 누르면 본문 상자 왼쪽에 말풍선
 // - 그 밖(모바일·태블릿 등 터치 기기, 좁은 화면): 호버 없이, 누르면 화면 가운데 모달(창)로 설명이 뜸
