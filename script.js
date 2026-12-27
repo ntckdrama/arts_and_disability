@@ -131,11 +131,17 @@ if (navBox) {
 	});
 })();
 
-// 단어 설명 말풍선: <mark class="tip" data-tip="설명">단어</mark>
-// 마우스를 올리거나, 누르거나(휴대폰은 탭), 키보드로 선택하면 설명 상자가 뜸
+// 단어 설명: <mark class="tip" data-tip="설명">단어</mark>
+// - 넓은 화면(1100px 이상)이고 마우스가 있는 기기: 마우스를 올리거나 누르면 본문 상자 왼쪽에 말풍선
+// - 그 밖(모바일·태블릿 등 터치 기기, 좁은 화면): 호버 없이, 누르면 화면 가운데 모달(창)로 설명이 뜸
 (function () {
 	const tips = document.querySelectorAll('.tip[data-tip]');
 	if (!tips.length) return;
+
+	// 말풍선은 '넓은 화면 + 마우스가 있는 기기'에서만. 휴대폰·태블릿 같은 터치 기기는 화면이 넓어도 누르면 아래로 펼침
+	const WIDE = 1100;
+	const hoverQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+	const isWide = function () { return window.innerWidth >= WIDE && hoverQuery.matches; };
 
 	const box = document.createElement('div');
 	box.className = 'tip-box';
@@ -144,23 +150,23 @@ if (navBox) {
 	box.hidden = true;
 	document.body.appendChild(box);
 
-	let current = null;     // 지금 설명이 떠 있는 단어
+	let current = null;     // 지금 말풍선이 떠 있는 단어
 	let pinned = false;     // 눌러서 고정했는지
 
 	const content = document.querySelector('.content');
 
-	// 넓은 화면: 본문 상자(.content) 왼쪽에 1rem 띄우고, 위쪽은 단어와 같은 높이에
-	// 좁은 화면·모바일: style.css에 정한 자리 그대로
+	/* ---------- 넓은 화면: 말풍선 ---------- */
+
+	// 본문 상자(.content) 왼쪽에 1rem 띄우고, 위쪽은 단어와 같은 높이에
 	function place() {
 		if (!current) return;
 		box.style.cssText = '';
-		if (window.innerWidth < 1100 || !content) return;
+		if (!isWide() || !content) return;
 
 		const c = content.getBoundingClientRect();
 		const word = current.getClientRects()[0] || current.getBoundingClientRect();
 		const gap = parseFloat(getComputedStyle(document.documentElement).fontSize);   // 1rem
 		const margin = 20;                                                              // 화면 가장자리 여백
-
 		const lineY = window.innerHeight / 2;                                           // 가운데 수평선 높이
 
 		box.style.left = 'auto';
@@ -170,7 +176,7 @@ if (navBox) {
 
 		let top = word.top;
 		const h = box.offsetHeight;
-		if (top + h > window.innerHeight - margin) {          // 아래로 넘치면 넘치는 만큼만 올림 (본문 상자 윗선보다 위로는 안 감)
+		if (top + h > window.innerHeight - margin) {          // 아래로 넘치면 넘치는 만큼만 올림
 			top = window.innerHeight - margin - h;
 		}
 		box.style.top = top + 'px';
@@ -194,27 +200,82 @@ if (navBox) {
 		box.hidden = true;
 	}
 
+	/* ---------- 터치 기기·좁은 화면: 모달 ---------- */
+
+	// <dialog>를 쓰면 Esc 닫기, 뒤쪽 화면 막기, 스크린리더 초점 이동을 브라우저가 알아서 해 줌
+	const modal = document.createElement('dialog');
+	modal.className = 'tip-modal';
+	modal.setAttribute('aria-labelledby', 'tip-modal-title');
+	modal.innerHTML =
+		'<div class="tip-modal-inner">' +
+			'<div class="tip-modal-head">' +
+				'<p class="tip-modal-title" id="tip-modal-title"></p>' +
+				'<button type="button" class="tip-modal-close" aria-label="닫기">✕</button>' +
+			'</div>' +
+			'<div class="tip-modal-body"></div>' +
+		'</div>';
+	document.body.appendChild(modal);
+	const modalTitle = modal.querySelector('.tip-modal-title');
+	const modalBody = modal.querySelector('.tip-modal-body');
+	let opener = null;
+
+	function openModal(el) {
+		opener = el;
+		modalTitle.textContent = el.textContent.trim();      // 누른 단어를 제목으로
+		modalBody.textContent = el.dataset.tip;
+		modal.showModal();
+		modalBody.scrollTop = 0;
+		if (content) content.style.overflow = 'hidden';      // 모달이 떠 있는 동안 뒤 본문은 스크롤되지 않게
+	}
+	function closeModal() {
+		if (modal.open) modal.close();
+	}
+	modal.addEventListener('close', function () {
+		if (content) content.style.overflow = '';
+		if (opener) opener.focus();                          // 닫으면 누른 단어로 돌아가기
+	});
+	modal.querySelector('.tip-modal-close').addEventListener('click', closeModal);
+	modal.addEventListener('click', function (e) {          // 창 바깥(어두운 배경)을 누르면 닫기
+		if (e.target === modal) closeModal();
+	});
+
+	/* ---------- 공통 ---------- */
+
 	tips.forEach(function (el) {
 		if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
-		el.setAttribute('aria-describedby', 'tip-box');
+		el.setAttribute('role', 'button');                    // 스크린리더: "버튼"으로 읽힘
+		el.setAttribute('aria-haspopup', 'dialog');
 
-		el.addEventListener('mouseenter', function () { show(el); });
-		el.addEventListener('mouseleave', function () { if (!pinned) hide(); });
-		el.addEventListener('focus', function () { show(el); });
-		el.addEventListener('blur', function () { if (!pinned) hide(); });
-		el.addEventListener('click', function (e) {
+		el.addEventListener('mouseenter', function () { if (isWide()) show(el); });
+		el.addEventListener('mouseleave', function () { if (isWide() && !pinned) hide(); });
+		el.addEventListener('focus', function () { if (isWide()) show(el); });
+		el.addEventListener('blur', function () { if (isWide() && !pinned) hide(); });
+
+		function activate(e) {
 			e.stopPropagation();
+			if (!isWide()) { openModal(el); return; }
 			if (current === el && pinned) { hide(); return; }
 			show(el);
 			pinned = true;      // 누르면 다른 곳을 누를 때까지 그대로
+		}
+		el.addEventListener('click', activate);
+		el.addEventListener('keydown', function (e) {         // 키보드: Enter, 스페이스
+			if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(e); }
 		});
 	});
 
-	// 본문을 스크롤하거나 창 크기가 바뀌면 단어를 따라 다시 맞춤
+	// 본문을 스크롤하면 말풍선이 단어를 따라감
 	if (content) content.addEventListener('scroll', place, { passive: true });
-	window.addEventListener('resize', place);
 
-	// 다른 곳을 누르거나 Esc를 누르면 닫기
+	// 창 크기가 넓은 화면 ↔ 좁은 화면으로 바뀌면 열린 것을 정리
+	let wasWide = isWide();
+	window.addEventListener('resize', function () {
+		const wide = isWide();
+		if (wide !== wasWide) { hide(); closeModal(); wasWide = wide; }
+		place();
+	});
+
+	// 넓은 화면: 다른 곳을 누르거나 Esc를 누르면 말풍선 닫기
 	document.addEventListener('click', function (e) {
 		if (!box.contains(e.target)) hide();
 	});

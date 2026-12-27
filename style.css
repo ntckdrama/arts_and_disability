@@ -773,23 +773,80 @@ html.high-contrast video {
 	display: none;
 }
 
-/* 창이 좁아 본문 상자 왼쪽에 자리가 없을 때: 위쪽 목차 상자 자리에 겹쳐서 */
-@media (max-width: 1099px) {
-	.tip-box {
-		top: 20px;
-		left: 20px;
-		width: min(650px, calc(100% - 40px));
-		max-height: calc(50% - 40px);
-	}
+/* 좁은 화면(1100px 미만)·터치 기기(휴대폰, 태블릿): 말풍선 대신 화면 가운데 모달로 (script.js가 만듦) */
+.tip-modal {
+	margin: auto;                             /* 화면 가운데 */
+	width: min(560px, calc(100vw - 40px));
+	max-height: min(75vh, 640px);
+	padding: 0;
+	border: 1px solid darkorchid;
+	background-color: #fff;
+	color: #333;
 }
 
-/* 모바일: 화면 아래쪽, 본문 상자 위에 겹쳐서 (위쪽은 버튼·반원이 있어서) */
-@media (max-width: 768px) {
+.tip-modal::backdrop {
+	background-color: rgba(0, 0, 0, 0.35);    /* 뒤 화면을 어둡게 */
+}
+
+.tip-modal-inner {
+	display: flex;
+	flex-direction: column;
+	max-height: inherit;
+}
+
+.tip-modal-head {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 14px 16px 10px 18px;
+	border-bottom: 1px dotted darkorchid;
+}
+
+.tip-modal-title {
+	flex: 1;
+	margin: 0;
+	font-size: 0.95rem;
+	line-height: 1.5;
+	display: -webkit-box;                     /* 단어가 긴 문장이면 두 줄까지만 보이고 … */
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	overflow: hidden;
+}
+
+.tip-modal-close {
+	flex: none;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	font-family: inherit;
+	font-size: 14px;
+	line-height: 1;
+	color: darkorchid;
+	background-color: #fff;
+	border: 1px solid darkorchid;
+	cursor: pointer;
+}
+
+.tip-modal-body {
+	padding: 14px 18px 18px;
+	overflow-y: auto;                         /* 길면 창 안에서 스크롤 */
+	font-size: 0.85rem;
+	line-height: 1.75;
+	white-space: pre-line;                    /* data-tip 안의 줄바꿈을 그대로 */
+}
+
+@media (max-width: 1099px), (hover: none), (pointer: coarse) {
 	.tip-box {
-		top: auto;
-		bottom: 10px;
-		left: 5vw;
-		width: 90vw;
-		max-height: calc(66.667% - 70px);      /* 반원 아래까지만 */
+		display: none;                        /* 좁은 화면·터치 기기에서는 말풍선을 쓰지 않음 */
+	}
+
+	/* 누를 수 있다는 표시: 단어 뒤에 작은 + (스크린리더에는 읽히지 않게) */
+	.tip::after {
+		content: "+";
+		content: "+" / "";
+		margin-left: 0.2em;
+		font-size: 0.8em;
+		color: darkorchid;
 	}
 }
