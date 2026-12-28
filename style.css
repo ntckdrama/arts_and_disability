@@ -874,3 +874,50 @@ html.high-contrast video {
 		color: darkorchid;
 	}
 }
+
+/* 백우람 '지금 나는': 맨 위 동그라미 다섯 개 – 누르면 해당 ◎ 부분으로 이동 */
+.divider.jump a {
+	color: darkorchid;
+	text-decoration: none;
+	margin: 0 0.4em;
+}
+
+.divider.jump a:hover {
+	opacity: 0.5;
+}
+
+.divider.jump a:focus-visible {
+	outline: 1px solid darkorchid;
+	outline-offset: 2px;
+}
+
+/* 이동했을 때 ◎가 상자 맨 위에 딱 붙지 않게 */
+.content [id] {
+	scroll-margin-top: 1rem;
+}
+
+.jump-target {
+	display: block;
+}
+
+/* 백우람 '지금 나는': 제목과 동그라미 다섯 개를 상자 위에 고정 (스크롤해도 그대로) */
+.sticky-head {
+	position: sticky;
+	top: -20px;                 /* .content의 위 padding까지 덮도록 */
+	margin: -20px -20px 0;      /* .content의 padding만큼 넓혀 위·양옆 끝까지 흰 바탕 */
+	padding: 20px 20px 1px;
+	background-color: #fff;
+	z-index: 1;
+}
+
+/* 동그라미를 눌러 이동했을 때, 위 동그라미 줄과 이동한 ◎ 사이 간격
+   (값을 키우면 간격이 넓어지고, 줄이면 좁아짐) */
+.sticky-head ~ [id] {
+	scroll-margin-top: 137px;
+}
+
+@media (max-width: 1439px) {
+	.sticky-head ~ [id] {
+		scroll-margin-top: 117px;   /* 1440px보다 좁으면 반원 때문에 상자 위에 흰 띠가 생겨서 따로 맞춤 */
+	}
+}
