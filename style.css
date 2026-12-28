@@ -123,6 +123,10 @@ mark {
 	box-decoration-break: clone;
 }
 
+.gray-mark {
+	background: linear-gradient(to bottom, transparent 50%, gainsboro 50%);
+}
+
 hr {
 	border: none;
 	border-top: 1px solid darkorchid;
